@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>איך עובדות הבחירות לכנסת? — הדמיה לכיתה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#12294d; --navy2:#1c3a63; --paper:#f6f4ee; --card:#ffffff;
+    --ink:#1a2233; --muted:#5f6b80; --line:#d9d3c6;
+    --blue:#2f6fd0; --gold:#e0a83a; --green:#2f9e6a; --red:#d8503a;
+    --shadow:0 6px 24px rgba(18,41,77,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Heebo',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px 60px}
+
+  header.top{background:var(--navy);color:#fff;padding:26px 16px 22px;text-align:center;position:relative;overflow:hidden}
+  header.top::after{content:"";position:absolute;inset:auto 0 0 0;height:5px;background:linear-gradient(90deg,var(--blue),var(--gold),var(--blue))}
+  header.top h1{font-weight:900;font-size:clamp(22px,4vw,34px);letter-spacing:-.5px}
+  header.top p{opacity:.85;font-weight:400;margin-top:4px;font-size:15px}
+
+  /* stepper nav */
+  nav.steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:var(--navy2);padding:12px;position:sticky;top:0;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  nav.steps button{font-family:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:8px}
+  nav.steps button .n{background:rgba(255,255,255,.25);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+  nav.steps button:hover{background:rgba(255,255,255,.22)}
+  nav.steps button.active{background:var(--gold);color:var(--navy)}
+  nav.steps button.active .n{background:var(--navy);color:var(--gold)}
+
+  section.stage{display:none;animation:fade .4s ease}
+  section.stage.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:24px;margin-top:22px;border:1px solid var(--line)}
+  .lead{font-size:16px;color:var(--muted);max-width:70ch}
+  h2.title{font-weight:900;font-size:clamp(20px,3vw,26px);color:var(--navy);margin-bottom:6px}
+  .eyebrow{display:inline-block;background:#eef3fb;color:var(--blue);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;margin-bottom:10px}
+
+  /* votes bars */
+  .barrow{display:grid;grid-template-columns:130px 1fr 92px;align-items:center;gap:12px;margin:10px 0}
+  .barrow .pname{font-weight:700;font-size:14px;text-align:left}
+  .track{background:#eee7db;border-radius:10px;height:30px;overflow:hidden;position:relative}
+  .fill{height:100%;border-radius:10px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;padding-right:10px;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+  .votes{font-weight:700;font-size:14px;color:var(--navy);text-align:right}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .cta{font-family:inherit;font-weight:700;font-size:15px;border:0;border-radius:12px;padding:12px 22px;background:var(--navy);color:#fff;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+  .cta:hover{transform:translateY(-2px)}
+  .cta.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  .cta.gold{background:var(--gold);color:var(--navy)}
+
+  /* quota machine */
+  .machine{display:grid;grid-template-columns:1fr;gap:16px}
+  .quotabox{background:var(--navy);color:#fff;border-radius:16px;padding:18px 20px;text-align:center}
+  .quotabox .big{font-size:34px;font-weight:900;color:var(--gold);line-height:1.1}
+  .quotabox .lbl{font-size:14px;opacity:.85}
+  .partycalc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .pcard{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s;background:#fff;text-align:center;position:relative}
+  .pcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .pcard .dot{width:14px;height:14px;border-radius:50%;display:inline-block;margin-left:6px;vertical-align:-1px}
+  .pcard h4{font-size:15px;font-weight:700;display:inline-block}
+  .pcard .num{font-size:13px;color:var(--muted);margin-top:6px}
+  .pcard .seats{font-size:26px;font-weight:900;color:var(--navy);margin-top:6px}
+  .pcard .seats small{font-size:13px;font-weight:400;color:var(--muted)}
+  .rem{font-size:12px;color:var(--red);font-weight:700;margin-top:4px;min-height:16px}
+
+  /* seats hemicycle */
+  #seatsSvg{width:100%;max-width:640px;display:block;margin:0 auto}
+  .seatlegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:16px}
+  .legrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff}
+  .legrow .sw{width:15px;height:15px;border-radius:4px;flex:0 0 auto}
+  .legrow .nm{flex:1;font-size:13.5px;font-weight:500}
+  .legrow .st{font-weight:700}
+
+  /* surplus */
+  .surplus-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .sbox{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+  .sbox h4{color:var(--navy);font-size:16px;margin-bottom:6px}
+  .jar{height:120px;border:3px solid var(--line);border-top:0;border-radius:0 0 16px 16px;position:relative;margin-top:10px;background:linear-gradient(#fff,#faf7f0);overflow:hidden}
+  .liquid{position:absolute;bottom:0;left:0;right:0;transition:height 1s ease;opacity:.85}
+
+  /* threshold */
+  .thermo{max-width:520px;margin:16px auto}
+  .thline{position:relative;height:52px;background:#eee7db;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .thmark{position:absolute;top:0;bottom:0;width:3px;background:var(--red);z-index:3}
+  .thmark::after{content:"אחוז החסימה 3.25%";position:absolute;top:-24px;right:-40px;font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+  .thfill{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;justify-content:flex-start;padding-right:10px;color:#fff;font-weight:700;font-size:13px;transition:width .8s ease}
+
+  .callout{background:#fff7e6;border:1px solid #f0d99a;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:15px}
+  .callout b{color:#a5751a}
+  .callout.blue{background:#eef4fc;border-color:#c6dbf5}
+  .callout.blue b{color:var(--blue)}
+
+  .quiz{margin-top:14px}
+  .quiz .opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:15px;font-weight:500;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;margin:8px 0;cursor:pointer;transition:.15s}
+  .quiz .opt:hover{border-color:var(--blue)}
+  .quiz .opt.right{border-color:var(--green);background:#eafaf1}
+  .quiz .opt.wrong{border-color:var(--red);background:#fdecea}
+  .feedback{font-weight:700;margin-top:8px;min-height:24px}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+  .navbtns{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>איך הקולות שלנו הופכים לכנסת?</h1>
+  <p>הדמיה אינטראקטיבית לכיתה · מבוסס על הבחירות לכנסת ה־25 (נובמבר 2022)</p>
+</header>
+
+<nav class="steps" id="nav"></nav>
+
+<div class="wrap">
+
+  <!-- STAGE 1: VOTES -->
+  <section class="stage on" data-i="0">
+    <div class="panel">
+      <span class="eyebrow">שלב 1 · הצבעה</span>
+      <h2 class="title">כמה קולות קיבלה כל מפלגה?</h2>
+      <p class="lead">ביום הבחירות הצביעו כ־4.76 מיליון אזרחים. כל אזרח שם פתק אחד בקלפי. לחצו על הכפתור כדי לספור את כל הקולות ולראות כמה קיבלה כל מפלגה.</p>
+      <div class="btnrow">
+        <button class="cta gold" onclick="countVotes()">▶ ספירת הקולות!</button>
+      </div>
+      <div id="voteBars" style="margin-top:20px"></div>
+      <div class="callout blue" id="voteNote" style="display:none">
+        <b>שימו לב:</b> אף מפלגה לא קיבלה חצי מהקולות. אז איך מחליטים כמה כיסאות (מנדטים) מקבלת כל אחת? נעבור לשלב הבא ←
+      </div>
+      <div class="navbtns"><span></span><button class="cta" onclick="go(1)">הבא: מחיר של כיסא ←</button></div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: QUOTA -->
+  <section class="stage" data-i="1">
+    <div class="panel">
+      <span class="eyebrow">שלב 2 · מחיר המנדט</span>
+      <h2 class="title">כמה קולות שווה כיסא אחד?</h2>
+      <p class="lead">בכנסת יש 120 כיסאות. לוקחים את כל הקולות שנספרו (רק של מפלגות שעברו את הרף), ומחלקים ל־120. כך מגלים כמה קולות "עולה" כיסא אחד — קוראים לזה <b>המודד</b>.</p>
+      <div class="machine">
+        <div class="quotabox">
+          <div class="lbl">מחיר של כיסא אחד בכנסת (המודד)</div>
+          <div class="big">≈ 36,000</div>
+          <div class="lbl">קולות למנדט אחד</div>
+        </div>
+        <p class="lead" style="text-align:center">לחצו על כל מפלגה כדי לראות איך מחלקים את הקולות שלה במחיר הכיסא — ומה נשאר "עודף":</p>
+        <div class="partycalc" id="calcCards"></div>
+      </div>
+      <div class="callout" id="calcNote" style="display:none"></div>
+      <div class="navbtns"><button class="cta ghost" onclick="go(0)">→ חזרה</button><button class="cta" onclick="go(2)">הבא: הכיסאות בכנסת ←</button></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: SEATS -->
+  <section class="stage" data-i="2">
+    <div class="panel">
+      <span class="eyebrow">שלב 3 · הכנסת</span>
+      <h2 class="title">120 הכיסאות בכנסת</h2>
+      <p class="lead">כל עיגול הוא מנדט אחד. לחצו על מפלגה כדי להאיר את הכיסאות שלה. כדי לנהל את המדינה צריך רוב — לפחות 61 כיסאות — ולכן מפלגות מתחברות ל"קואליציה".</p>
+      <div id="seatsHost" style="margin-top:16px"></div>
+      <div id="seatReadout" style="text-align:center;font-size:16px;min-height:28px;margin-top:10px;color:var(--navy);font-weight:500"></div>
+      <div class="seatlegend" id="seatLegend"></div>
+      <div class="navbtns"><button class="cta ghost" onclick="go(1)">→ חזרה</button><button class="cta" onclick="go(3)">הבא: מה זה עודפים? ←</button></div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: SURPLUS -->
+  <section class="stage" data-i="3">
+    <div class="panel">
+      <span class="eyebrow">שלב 4 · הסכם עודפים</span>
+      <h2 class="title">מה קורה עם הקולות ה"עודפים"?</h2>
+      <p class="lead">כמעט תמיד נשארים לכל מפלגה קולות שלא הספיקו לכיסא שלם. במקום לזרוק אותם, שתי מפלגות יכולות לחתום מראש על "הסכם עודפים" — ולאחד את הקולות שנשארו. לפעמים זה מספיק לכיסא נוסף! (זה נקרא חוק בדר־עופר.)</p>
+      <div class="surplus-grid" style="margin-top:16px">
+        <div class="sbox">
+          <h4>בלי הסכם עודפים</h4>
+          <p style="font-size:14px;color:var(--muted)">לכל מפלגה נשארו קולות בצנצנת — והם פשוט הולכים לאיבוד.</p>
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <div style="flex:1;text-align:center"><div class="jar"><div class="liquid" style="background:var(--blue);height:55%"></div></div><small>מפלגה א׳<br>עודף</small></div>
+            <div style="flex:1;text-align:center"><div class="jar"><div class="liquid" style="background:var(--green);height:60%"></div></div><small>מפלגה ב׳<br>עודף</small></div>
+          </div>
+        </div>
+        <div class="sbox">
+          <h4>עם הסכם עודפים</h4>
+          <p style="font-size:14px;color:var(--muted)">מאחדים את שתי הצנצנות — ולפעמים יוצא כיסא נוסף לאחת מהן!</p>
+          <div style="text-align:center;margin-top:8px">
+            <div class="jar" id="mergedJar"><div class="liquid" id="mergedLiquid" style="background:var(--gold);height:0%"></div>
+              <div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--red)" title="קו של כיסא שלם"></div>
+            </div>
+            <small>צנצנת משותפת</small>
+          </div>
+          <button class="cta gold" style="width:100%;margin-top:10px" onclick="mergeJars()">▶ אחדו את הקולות</button>
+          <div id="mergeMsg" style="font-weight:700;margin-top:8px;min-height:22px;color:var(--green)"></div>
+        </div>
+      </div>
+      <div class="callout"><b>דוגמה אמיתית:</b> מי שקיבל את המנדט הנוסף מהעודפים תלוי בהסכמים שנחתמו לפני הבחירות. לכן מפלגות בוחרות בקפידה עם מי "להתחבר".</div>
+      <div class="navbtns"><button class="cta ghost" onclick="go(2)">→ חזרה</button><button class="cta" onclick="go(4)">הבא: אחוז החסימה ←</button></div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: THRESHOLD -->
+  <section class="stage" data-i="4">
+    <div class="panel">
+      <span class="eyebrow">שלב 5 · אחוז החסימה</span>
+      <h2 class="title">הרף שצריך לעבור</h2>
+      <p class="lead">כדי להיכנס לכנסת בכלל, מפלגה חייבת לקבל לפחות <b>3.25%</b> מהקולות. מי שמתחת לרף — לא נכנס, וכל הקולות שלו לא נספרים במנדטים. גררו את המחוון וראו מה קורה:</p>
+      <div class="thermo">
+        <div class="thline">
+          <div class="thmark" style="right:32.5%"></div>
+          <div class="thfill" id="thfill" style="width:40%;background:var(--blue)">3.6%</div>
+        </div>
+        <input type="range" min="10" max="80" value="40" id="thSlider" style="width:100%;margin-top:34px">
+        <div id="thMsg" class="callout blue" style="margin-top:14px"></div>
+      </div>
+      <div class="callout"><b>קרה באמת בבחירות 2022:</b> מפלגת מרצ קיבלה 3.16% — חסרו לה רק כ־4,124 קולות כדי לעבור את הרף. כל הקולות שלה לא נכנסו לכנסת. זה מראה כמה כל קול חשוב!</div>
+      <div class="navbtns"><button class="cta ghost" onclick="go(3)">→ חזרה</button><button class="cta" onclick="go(5)">הבא: חידון ←</button></div>
+    </div>
+  </section>
+
+  <!-- STAGE 6: QUIZ -->
+  <section class="stage" data-i="5">
+    <div class="panel">
+      <span class="eyebrow">שלב 6 · בדקו את עצמכם</span>
+      <h2 class="title">חידון קצר לכיתה</h2>
+      <div id="quizHost"></div>
+      <div id="quizScore" style="text-align:center;font-size:20px;font-weight:900;color:var(--navy);margin-top:16px"></div>
+      <div class="navbtns"><button class="cta ghost" onclick="go(4)">→ חזרה</button><button class="cta gold" onclick="go(0)">↺ להתחיל מהתחלה</button></div>
+    </div>
+  </section>
+
+  <footer>
+    נתונים: ועדת הבחירות המרכזית, תוצאות סופיות לכנסת ה־25 (1.11.2022). מספרי הקולות מעוגלים לצורך הפשטה לימודית.<br>
+    כלי הדמיה חינוכי · מתאים להקרנה בכיתה
+  </footer>
+</div>
+
+<script>
+const parties = [
+  {name:"הליכוד",        seats:32, votes:1115336, c:"#2f6fd0"},
+  {name:"יש עתיד",       seats:24, votes:847435,  c:"#1f9e8a"},
+  {name:"הציונות הדתית", seats:14, votes:516470,  c:"#6b57c7"},
+  {name:"המחנה הממלכתי", seats:12, votes:432482,  c:"#4a90d9"},
+  {name:"ש״ס",           seats:11, votes:392964,  c:"#d8a11f"},
+  {name:"יהדות התורה",   seats:7,  votes:280194,  c:"#9a6a12"},
+  {name:"ישראל ביתנו",   seats:6,  votes:213687,  c:"#d8503a"},
+  {name:"חד״ש-תע״ל",     seats:5,  votes:178735,  c:"#57a13f"},
+  {name:"רע״ם",          seats:5,  votes:194047,  c:"#2f9e6a"},
+  {name:"העבודה",        seats:4,  votes:175992,  c:"#e0567f"}
+];
+const QUOTA = 36210; // approximate cost per seat
+const TOTAL_VALID = 4762891;
+const maxVotes = Math.max(...parties.map(p=>p.votes));
+
+/* ---------- NAV ---------- */
+const stepNames = ["הצבעה","מחיר כיסא","הכנסת","עודפים","אחוז חסימה","חידון"];
+const nav = document.getElementById('nav');
+stepNames.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=`<span class="n">${i+1}</span>${s}`;
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+function go(i){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('on', +s.dataset.i===i));
+  document.querySelectorAll('#nav button').forEach((b,bi)=>b.classList.toggle('active', bi===i));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(i===2) drawSeats();
+}
+go(0);
+
+/* ---------- STAGE 1: VOTES ---------- */
+const vb = document.getElementById('voteBars');
+parties.forEach((p,i)=>{
+  vb.insertAdjacentHTML('beforeend',`
+    <div class="barrow">
+      <div class="votes" id="vn${i}">—</div>
+      <div class="track"><div class="fill" id="vf${i}" style="background:${p.c}"></div></div>
+      <div class="pname">${p.name}</div>
+    </div>`);
+});
+function countVotes(){
+  parties.forEach((p,i)=>{
+    const f=document.getElementById('vf'+i), n=document.getElementById('vn'+i);
+    setTimeout(()=>{
+      f.style.width=(p.votes/maxVotes*100)+'%';
+      f.textContent=p.seats+' מנדטים';
+      let cur=0; const t=setInterval(()=>{cur+=Math.ceil(p.votes/40); if(cur>=p.votes){cur=p.votes;clearInterval(t)} n.textContent=cur.toLocaleString('he-IL');},25);
+    }, i*180);
+  });
+  setTimeout(()=>document.getElementById('voteNote').style.display='block', parties.length*180+400);
+}
+
+/* ---------- STAGE 2: QUOTA ---------- */
+const cc=document.getElementById('calcCards');
+parties.forEach((p,i)=>{
+  cc.insertAdjacentHTML('beforeend',`
+    <div class="pcard" onclick="showCalc(${i})">
+      <div><span class="dot" style="background:${p.c}"></span><h4>${p.name}</h4></div>
+      <div class="num">${p.votes.toLocaleString('he-IL')} קולות</div>
+      <div class="seats" id="sc${i}">?</div>
+      <div class="rem" id="rm${i}"></div>
+    </div>`);
+});
+function showCalc(i){
+  const p=parties[i];
+  const seats=Math.floor(p.votes/QUOTA);
+  const rem=p.votes-seats*QUOTA;
+  document.getElementById('sc'+i).innerHTML=p.seats+' <small>כיסאות</small>';
+  document.getElementById('rm'+i).textContent='עודף: ~'+rem.toLocaleString('he-IL')+' קולות';
+  const note=document.getElementById('calcNote');
+  note.style.display='block';
+  note.innerHTML=`<b>${p.name}:</b> ${p.votes.toLocaleString('he-IL')} קולות ÷ ~36,000 לכיסא ≈ <b>${p.seats} כיסאות</b>, ונשארו ~${rem.toLocaleString('he-IL')} קולות שלא הספיקו לכיסא נוסף. את אלה קוראים "עודפים".`;
+}
+
+/* ---------- STAGE 3: SEATS ---------- */
+function drawSeats(){
+  const host=document.getElementById('seatsHost');
+  if(host.dataset.done) return; host.dataset.done=1;
+  const seatList=[]; parties.forEach((p,pi)=>{for(let k=0;k<p.seats;k++)seatList.push(pi);});
+  const rows=8, cols=15, W=600, cell=W/cols, r=cell*0.33, H=rows*cell*0.8+16;
+  const NS="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.id="seatsSvg";
+  let idx=0; window._seatEls=[];
+  for(let row=0;row<rows;row++)for(let c=0;c<cols;c++){
+    if(idx>=seatList.length)break;
+    const pi=seatList[idx];
+    const cx=cell*0.6+c*cell, cy=14+row*cell*0.8;
+    const el=document.createElementNS(NS,"circle");
+    el.setAttribute("cx",cx);el.setAttribute("cy",cy);el.setAttribute("r",r);
+    el.setAttribute("fill",parties[pi].c); el.dataset.pi=pi;
+    svg.appendChild(el); window._seatEls.push(el); idx++;
+  }
+  host.appendChild(svg);
+  const lg=document.getElementById('seatLegend');
+  parties.forEach((p,i)=>{
+    lg.insertAdjacentHTML('beforeend',`<div class="legrow" onclick="hlSeat(${i})">
+      <span class="sw" style="background:${p.c}"></span><span class="nm">${p.name}</span>
+      <span class="st" style="color:${p.c}">${p.seats}</span></div>`);
+  });
+}
+let seatActive=-1;
+function hlSeat(pi){
+  seatActive = seatActive===pi?-1:pi;
+  window._seatEls.forEach(el=>{
+    const cpi=+el.dataset.pi;
+    if(seatActive===-1){el.setAttribute("opacity","1")}
+    else el.setAttribute("opacity", cpi===seatActive?"1":"0.18");
+  });
+  const ro=document.getElementById('seatReadout');
+  if(seatActive===-1){ro.textContent='';}
+  else{const p=parties[seatActive];const pct=Math.round(p.seats/120*100);
+    ro.innerHTML=`<span style="color:${p.c};font-weight:700">${p.name}</span> — ${p.seats} כיסאות (כ־${pct}% מהכנסת)`;}
+  document.querySelectorAll('#seatLegend .legrow').forEach((el,i)=>{
+    el.style.background = i===seatActive?'#f4f0e4':'#fff';});
+}
+
+/* ---------- STAGE 4: SURPLUS ---------- */
+function mergeJars(){
+  const l=document.getElementById('mergedLiquid');
+  l.style.height='115%';
+  setTimeout(()=>{document.getElementById('mergeMsg').textContent='✓ הקולות המאוחדים עברו את הקו — כיסא נוסף!';},900);
+}
+
+/* ---------- STAGE 5: THRESHOLD ---------- */
+const th=document.getElementById('thSlider'), thf=document.getElementById('thfill'), thm=document.getElementById('thMsg');
+function updTh(){
+  const pct=(th.value/10).toFixed(2);
+  thf.style.width=th.value+'%';
+  thf.textContent=pct+'%';
+  const pass=parseFloat(pct)>=3.25;
+  thf.style.background=pass?'var(--green)':'var(--red)';
+  thm.className='callout '+(pass?'blue':'');
+  thm.innerHTML=pass
+    ? `<b>עברה!</b> ${pct}% זה מעל 3.25% — המפלגה נכנסת לכנסת ומקבלת כיסאות.`
+    : `<b>לא עברה.</b> ${pct}% זה מתחת ל־3.25% — כל הקולות של המפלגה לא נכנסים לכנסת. 😢`;
+}
+th.oninput=updTh; updTh();
+
+/* ---------- STAGE 6: QUIZ ---------- */
+const quiz=[
+  {q:"כמה כיסאות (מנדטים) יש בכנסת?", a:["100","120","150"], right:1},
+  {q:"כמה כיסאות צריכה קואליציה כדי לנהל את המדינה?", a:["לפחות 61","בדיוק 50","כל ה־120"], right:0},
+  {q:"מה קורה למפלגה שלא עוברת את אחוז החסימה?", a:["מקבלת חצי כיסאות","הקולות שלה לא נכנסים לכנסת","מקבלת עוד הזדמנות"], right:1},
+  {q:"מה זה 'הסכם עודפים'?", a:["הסכם לאחד קולות שנשארו בין שתי מפלגות","הסכם לחלק כסף","רשימה של מצביעים"], right:0}
+];
+let qScore=0, qDone=0;
+const qh=document.getElementById('quizHost');
+quiz.forEach((item,qi)=>{
+  const box=document.createElement('div'); box.className='quiz';
+  box.innerHTML=`<p style="font-weight:700;font-size:16px;margin-top:14px">${qi+1}. ${item.q}</p>`;
+  item.a.forEach((opt,oi)=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=opt;
+    b.onclick=()=>{
+      if(box.dataset.answered)return; box.dataset.answered=1;
+      if(oi===item.right){b.classList.add('right');qScore++;}
+      else{b.classList.add('wrong');box.querySelectorAll('.opt')[item.right].classList.add('right');}
+      qDone++;
+      if(qDone===quiz.length)document.getElementById('quizScore').textContent=`התוצאה שלך: ${qScore} מתוך ${quiz.length} 🎉`;
+    };
+    box.appendChild(b);
+  });
+  qh.appendChild(box);
+});
+</script>
+</body>
+</html>
